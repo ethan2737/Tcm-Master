@@ -1,0 +1,86 @@
+# ===== Python 相关 =====
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+*.egg
+.eggs/
+dist/
+build/
+
+# ===== 日志文件 =====
+*.log
+logs/
+log_file/
+output/
+
+# ===== 数据库文件 =====
+*.db
+*.sqlite3
+*.sqlite
+postgres_data/
+
+# ===== 配置文件（包含敏感信息） =====
+.env
+.env.local
+.env.*.local
+config.ini
+secrets.json
+credentials.json
+*.key
+*.pem
+*.crt
+
+# ===== API 密钥和敏感数据 =====
+api_keys.txt
+serviceAccountKey.json
+*.secret
+*.secrets
+
+# ===== 临时文件 =====
+temp/
+tmp/
+*.tmp
+*.swp
+*.swo
+*~
+.cache/
+
+# ===== IDE 相关 =====
+.vscode/
+.idea/
+*.swp
+
+# ===== 系统文件 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== 向量数据库 =====
+chromadb/
+chromaDB/
+
+# ===== 生成的文件 =====
+graph.png
+*.html
+
+# ===== 虚拟环境 =====
+venv/
+env/
+ENV/
+.venv/
+
+# ===== 项目特定忽略 =====
+# NLTK 数据（可通过下载重新获取）
+data/nltk_data/
+
+# ===== Claude Code 相关 =====
+.claude/
+CLAUDE.md
+
+# ===== 其他 =====
+*.ini
+*.cfg
+settings.json
