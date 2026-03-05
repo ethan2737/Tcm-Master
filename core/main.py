@@ -8,7 +8,7 @@
   2. 兼容OpenAI格式的聊天API接口
   3. 支持流式和非流式响应
   4. 完整的日志记录和错误处理
-  5. 数据库连接池和状态图初始化
+  5. LLM 模型和状态图初始化
 
 """
 
@@ -29,13 +29,10 @@ from fastapi.responses import JSONResponse, StreamingResponse               # �
 from concurrent_log_handler import ConcurrentRotatingFileHandler            # 日志拦截器
 from typing import Optional                                                 # 类型提示工具
 from pydantic import BaseModel, Field                                       # 导入Pydantic的基类和字段定义工具  
-from psycopg_pool import ConnectionPool                                     # 数据库连接池                        
 from ragAgent import (                                                      # 从自定义的库中引入函数
     ToolsConfig,                                                             # 工具配置管理类
     create_graph,                                                           # 创建RAG状态图
     save_graph_visualization,                                               # 保存状态图可视化
-    ConnectionPoolError,                                                    # 连接池异常类
-    monitor_connection_pool,                                                # 连接池监控函数
 )
 from utils.llms import get_llm                                              # LLM模型配置模块
 from utils.tools_config import get_tools                                    # 工具配置模块
@@ -151,87 +148,42 @@ def format_response(response):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """
-    管理FastAPI应用的生命周期：启动初始化和关闭清理
+    管理 FastAPI 应用的生命周期：启动初始化和关闭清理
     参数:
-        app: FastAPI应用实例
+        app: FastAPI 应用实例
     返回值:
-        None: 初始化完成后yield，应用运行期间保持，退出时执行清理
+        None: 初始化完成后 yield，应用运行期间保持，退出时执行清理
     主动抛出异常:
-        ConnectionPoolError: 数据库连接池相关异常
         Exception: 其他未预期异常
     """
     global graph, tool_config  # 声明全局变量
-    db_connection_pool = None  # 初始化连接池变量
-
 
     # ========== 应用启动初始化阶段 ==========
     try:
-        # 初始化LLM模型,获取聊天和嵌入模型
-        llm_chat, llm_embedding = get_llm(Config.llm_type)  
+        # 初始化 LLM 模型，获取聊天和嵌入模型
+        llm_chat, llm_embedding = get_llm(Config.llm_type)
 
         # 获取并配置工具
         tools = get_tools(llm_embedding)    # 基于嵌入模型获取工具列表
         tool_config = ToolsConfig(tools)     # 创建工具配置实例
 
-        # 创建数据库连接池
-        connection_kwargs = {
-            "autocommit": True,         # 自动提交事务
-            "prepare_threshold": 0,     # 无预准备阈值
-            "connect_timeout": 5        # 连接超时5秒
-        }
-
-        db_connection_pool = ConnectionPool(
-            conninfo=Config.db_uri,         # 数据库连接字符串
-            max_size=20,                    # 最大连接数
-            min_size=2,                     # 最小活跃连接数
-            kwargs=connection_kwargs,       # 连接参数
-            timeout=10                      # 获取连接超时10秒
-        )
-
-        # 打开连接池并进行验证
-        try:
-            db_connection_pool.open()                                   # 打开连接池
-            logger.info("Database connection pool initialized")         # 记录成功日志
-            logger.debug("Database connection pool initialized")        # 详细调试信息
-        except Exception as e:
-            logger.error(f"Failed to open connection pool: {e}")        # 记录失败日志
-            raise ConnectionPoolError(f"无法打开数据库连接池: {str(e)}")
-
-        # 启动连接池监控
-        monitor_thread = monitor_connection_pool(db_connection_pool, interval=60)
-
-        # 创建RAG状态图
-        try:
-            graph = create_graph(db_connection_pool, llm_chat, llm_embedding, tool_config)
-        except ConnectionPoolError as e:
-            logger.error(f"Graph creation failed: {e}")
-            # 状态图创建失败则退出程序
-            sys.exit(1)  
+        # 创建 RAG 状态图
+        graph = create_graph(llm_chat, llm_embedding, tool_config)
 
         # 保存状态图可视化
         save_graph_visualization(graph)
 
-    except ConnectionPoolError as e:
-        logger.error(f"Connection pool error: {e}")
-        sys.exit(1)
     except Exception as e:
         logger.error(f"Unexpected error: {e}")
         sys.exit(1)
 
     # 应用运行期间，等待请求处理
-    yield  
-
+    yield
 
     # ========== 应用关闭清理阶段 ==========
-    if db_connection_pool and not db_connection_pool.closed:
-        db_connection_pool.close()                      # 关闭连接池
-        logger.info("Database connection pool closed")  # 记录关闭日志
-
     logger.info("The service has been shut down")  # 记录服务关闭日志
 
 
-# =============================================== FastAPI应用实例 ===============================================
-# 创建应用实例，绑定生命周期管理器
 app = FastAPI(lifespan=lifespan)  
 
 

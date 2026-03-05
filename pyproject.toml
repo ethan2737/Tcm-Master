@@ -1,0 +1,31 @@
+[project]
+name = "tcm-master-1-0"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "chromadb==0.4.24",
+    "concurrent-log-handler>=0.9.0",
+    "fastapi>=0.104.0",
+    "gradio>=4.0.0",
+    "langchain-chroma>=0.1.0",
+    "langchain-core>=0.2.0",
+    "langchain-openai>=0.1.0",
+    "langgraph>=0.2.0",
+    "langgraph-checkpoint-postgres>=0.0.1",
+    "nltk>=3.8.0",
+    "onnxruntime<1.24.0",
+    "numpy<2.0.0",
+    "openai>=1.0.0",
+    "pdfminer-six>=20221105",
+    "psycopg-pool>=3.2.0",
+    "psycopg2-binary>=2.9.0",
+    "pydantic>=2.0.0",
+    "python-dotenv>=1.0.0",
+    "tenacity>=8.0.0",
+    "typing-extensions>=4.0.0",
+    "uvicorn>=0.24.0",
+    "psycopg-binary>=3.3.3",
+    "langchain>=0.3.27",
+]

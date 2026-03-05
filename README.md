@@ -48,7 +48,7 @@ START -> Agent -> call_tools -> grade_documents -> generate -> END
 ```
 tcm-master-1.0/
 ├── core/                    # 核心业务逻辑
-│   ├── main.py             # 主程序入口
+│   ├── app.py              # 主程序入口
 │   ├── ragAgent.py         # RAG Agent 核心实现（LangGraph 工作流）
 │   ├── vectorSave.py       # 向量化存储和检索
 │   └── webUI.py            # Gradio Web 界面
@@ -105,7 +105,12 @@ DASHSCOPE_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
 DASHSCOPE_API_KEY=your-api-key
 
 # OneAPI 配置
-DASHBOARD_API_KEY=your-api-key
+ONEAPI_BASE_URL=http://139.224.72.218:3000/v1
+ONEAPI_API_KEY=your-api-key
+
+# Ollama 配置 (本地部署，无需 API Key)
+OLLAMA_BASE_URL=http://localhost:11434/v1
+OLLAMA_API_KEY=ollama
 
 # 数据库配置 (可选)
 DB_URI=postgresql://username:password@localhost:5432/postgres
@@ -123,21 +128,29 @@ DB_URI=postgresql://username:password@localhost:5432/postgres
 python core/vectorSave.py
 ```
 
-#### 2. 启动后端 API 服务
+#### 2. 启动服务（前后端一体化）
+
+```bash
+uv run app.py
+# 后端服务：http://localhost:8012
+# 前端界面：http://localhost:7860
+```
+
+#### 3. 单独启动后端 API 服务（可选）
 
 ```bash
 python core/main.py
 # 服务默认运行在 http://localhost:8012
 ```
 
-#### 3. 启动 Web UI（可选）
+#### 4. 单独启动 Web UI（可选）
 
 ```bash
 python core/webUI.py
 # Web UI 默认运行在 http://localhost:7860
 ```
 
-#### 4. 测试 LLM 初始化
+#### 5. 测试 LLM 初始化
 
 ```bash
 python utils/llms.py

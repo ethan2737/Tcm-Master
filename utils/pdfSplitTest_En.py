@@ -4,6 +4,7 @@
 
 """
 import nltk
+import os
 import logging
 logging.getLogger("pdfminer").setLevel(logging.ERROR)
 # 导入PDF处理模块
@@ -13,7 +14,7 @@ from pdfminer.layout import LTTextContainer
 from nltk.tokenize import sent_tokenize
 
 # 下载 punkt/punkt_tab 资源文件，sent_tokenize()函数运行时需要使用这些文件
-nltk_data_path = r"D:\practice-code\ai-project\tcm-inquriy-assistant\data\nltk_data"
+nltk_data_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "nltk_data")
 nltk.data.path.append(nltk_data_path)
 # 确保所需资源存在
 for pkg in ["punkt","punkt_tab"]:
@@ -122,7 +123,7 @@ def get_paragraphs(filename, page_numbers, min_line_length):
 if __name__ == "__main__":
     # 测试英文文档
     # 初始化参数
-    filename = r"D:\practice-code\ai-project\tcm-inquriy-assistant\input\deepseek-v3-1-4.pdf"  # 替换为实际的PDF文件路径
+    filename = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "input", "deepseek-v3-1-4.pdf")
     page_numbers = [0, 3]  # 处理所有页码
     min_line_length = 10  # 最小行长度
 

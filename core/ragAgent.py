@@ -48,7 +48,7 @@ from langgraph.prebuilt import tools_condition, ToolNode                        
 # ============================================= 数据存储与配置依赖库 =============================================
 from langgraph.store.base import BaseStore                                              # 基础存储接口
 from langchain_core.runnables import RunnableConfig                                     # 运行配置
-from langgraph.store.postgres import PostgresStore                                      # postgresql数据库
+from langgraph.store.memory import InMemoryStore                                        # 内存存储
 
 # 重试机制
 # retry 装饰器，给函数添加重试机制 
@@ -60,7 +60,7 @@ from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_not_e
 # ============================================= 数据模型与数据库导入依赖库 =============================================
 from psycopg2 import OperationalError                                                   # 数据库操作异常
 from psycopg_pool import ConnectionPool                                                 # 数据库连接池
-from langgraph.checkpoint.postgres import PostgresSaver                                 # 数据库检查点保存，防止系统崩溃，用户数据隔离
+from langgraph.checkpoint.memory import MemorySaver                                   # 内存检查点保存
 from pydantic import BaseModel, Field                                                   # 数据模型，定义结构化数据类型，确保LLM输出符合规则
 
 # ============================================= 自定义模块导入 =============================================
@@ -832,79 +832,28 @@ def save_graph_visualization(graph: StateGraph, filename: str="graph.png") -> No
 
 
 # ============================================= 创建并配置状态图 =============================================
-def create_graph(db_connection_pool: ConnectionPool, llm_chat, llm_embedding, tool_config: ToolsConfig) -> StateGraph:
+def create_graph(llm_chat, llm_embedding, tool_config: ToolsConfig) -> StateGraph:
     """
     使用workflow串联所有事件节点（Agent、tool_calls、grade_document、rewrite、generate），形成完整的 graph（完整的系统功能）
     参数：
-        db_connection_pool: 数据库连接池
         llm_chat：对话模型
         llm_embedding： 嵌入的向量模型
         tool_config: 工具配置参数
-    
+
     返回值：
         stategraph 编译后的状态图
-    
-    异常：
-        ConnectionPoolError 数据库连接池未初始化异常或者状态异常
-    
+
     """
-
-    # 检查连接池是否为None或者未打开
-    if db_connection_pool is None or db_connection_pool.closed:
-        logger.error("Connection db_connection_pool is None or closed.")
-        raise ConnectionPoolError("The database connection pool is not initialized or is closed.")
-
-    # 验证数据库连接池状态
-    try:
-        # 获取当前活动连接数和最大连接数
-        active_connections = db_connection_pool.get_stats().get("connections_in_use", 0)
-        max_connections = db_connection_pool.max_size
-
-        # 校验是否有可用链接
-        if active_connections >= max_connections:
-            logger.error(f"Connection db_connection_pool exhausted: {active_connections} / {max_connections} connections in use.")
-            raise ConnectionPoolError("The connection pool is exhausted and there are no connections available.")
-        
-        # 测试连接池
-        if not test_connection(db_connection_pool):
-            raise ConnectionPoolError("The database connection pool test connection failed.")
-        
-        # 记录日志信息
-        logger.info("Connection db_connection_pool status: OK, test connection successful.")
-    # 捕获操作异常
-    except OperationalError as e:
-        logger.error(f"DataBase operational error during connection test:{e}")
-        raise ConnectionPoolError(f"The connection pool test failed, may have been turned off, or timed out : {str(e)}")
-    # 捕获为预期的异常
-    except Exception as e:
-        logger.error(f"Faild to verify connection db_connection_pool status : {e}")
-        raise ConnectionPoolError(f"Unable to verify connection pool status : {str(e)}")
 
 
     # 单次对话存储，防止系统崩溃，丢失信息。通过检查点可以回溯（类型临时保存）
-    try:
-        # 创建Postgres检查点，并保存实例
-        checkpointer = PostgresSaver(db_connection_pool)
-        # 初始化检查点，会创建检查点相关的表
-        checkpointer.setup()
-    except Exception as e:
-        logger.error(f"Faild to setup PostgresSaver:{e}")
-        raise ConnectionPoolError(f"Checkpoint initialization failed:{str(e)}")
+    # 使用内存检查点保存器
+    checkpointer = MemorySaver()
+
+    # 存储历史会话记录（内存存储）
+    # 使用内存存储，指定嵌入维度和函数
+    store = InMemoryStore(index={"dims": 1536, "embed": llm_embedding})
     
-    # 存储历史会话记录（长期存储在数据库中）
-    try:
-        # 创建Postgres存储实例，指定嵌入维度和函数
-        store = PostgresStore(db_connection_pool, index={"dims":1536, "embed": llm_embedding})
-        # 初始化存储，会创建存储数据相关的表
-        store.setup()
-    except Exception as e:
-        logger.error(f"Failed to setup PostgresStore:{e}")
-        raise ConnectionPoolError(f"Storage initialization failed : {str(e)}")
-    
-    # 创建状态图实例workflow，使用MessagesState作为状态类型，使用workflow串联所有事件节点
-    """
-    workflow 是基于 StateGraph 状态图类 实例化的
-    """
     workflow = StateGraph(MessagesState)
     # 添加 Agent 节点
     workflow.add_node("agent", lambda state, config: agent(state, config, store=store, llm_chat=llm_chat, tool_config=tool_config))
@@ -1044,7 +993,7 @@ def main():
 
         # 创建状态图
         try:
-            graph = create_graph(db_connection_pool, llm_chat, llm_embedding, tool_config)
+            graph = create_graph(llm_chat, llm_embedding, tool_config)
 
         except ConnectionPoolError as e:
             logger.error(f"Graph creation failed:{e}")

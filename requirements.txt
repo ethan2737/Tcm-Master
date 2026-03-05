@@ -1,0 +1,40 @@
+# LLM 和 LangChain 相关
+langchain-openai>=0.1.0
+langchain-chroma>=0.1.0
+langchain-core>=0.2.0
+langgraph>=0.2.0
+langgraph-checkpoint-postgres>=0.0.1
+openai>=1.0.0
+chromadb==0.4.24
+onnxruntime<1.24.0
+numpy<2.0.0
+
+# Web 框架
+fastapi>=0.104.0
+uvicorn>=0.24.0
+pydantic>=2.0.0
+
+# 数据库
+psycopg-pool>=3.2.0
+psycopg2-binary>=2.9.0
+
+# PDF 处理
+pdfminer.six>=20221105
+
+# 自然语言处理
+nltk>=3.8.0
+
+# 日志
+concurrent-log-handler>=0.9.0
+
+# 环境变量配置
+python-dotenv>=1.0.0
+
+# 重试机制
+tenacity>=8.0.0
+
+# Web UI (可选)
+gradio>=4.0.0
+
+# 工具类型提示
+typing-extensions>=4.0.0

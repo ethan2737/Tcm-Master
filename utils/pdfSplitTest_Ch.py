@@ -149,6 +149,7 @@
 
 import logging # 日志模块
 import re # 正则表达式模块
+import os # 路径模块
 from pdfminer.high_level import extract_pages # PDF页面提取模块
 from pdfminer.layout import LTTextContainer # PDF文本容器模块
 
@@ -298,7 +299,7 @@ def get_paragraphs(filename, page_numbers, min_line_length):
 if __name__ == "__main__":
     # 测试PDF拆分功能
     paragraphs = get_paragraphs(
-        filename=r"D:\practice-code\ai-project\tcm-inquriy-assistant\input\健康档案.pdf",
+        filename=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "input", "健康档案.pdf"),
         page_numbers=[0, 1],  # 仅处理第一页和第二页
         min_line_length=10    # 最小行长度设置为10
     )

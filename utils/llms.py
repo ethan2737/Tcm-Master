@@ -11,7 +11,11 @@
 
 import os
 import logging
+from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+
+# 加载 .env 文件
+load_dotenv()
 
 # 设置日志模板
 logging.basicConfig(
@@ -36,14 +40,14 @@ models_config = {
         "embedding_model": "text-embedding-v1"
     },
     "oneapi":{
-        "base_url": "http://139.224.72.218:3000/v1",
-        "api_key": os.getenv("DASHBOARD_API_KEY"),
+        "base_url": os.getenv("ONEAPI_BASE_URL", "http://139.224.72.218:3000/v1"),
+        "api_key": os.getenv("ONEAPI_API_KEY"),
         "chat_model": "qwen-max",
         "embedding_model": "text-embedding-v"
     },
     "ollama":{
-        "base_url": "http://localhost:11434/v1",
-        "api_key": "ollama",
+        "base_url": os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1"),
+        "api_key": os.getenv("OLLAMA_API_KEY", "ollama"),
         "chat_model": "qwen2.5:32b",
         "embedding_model": "bge-m3:latest"
     }

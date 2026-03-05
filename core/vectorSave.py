@@ -8,10 +8,12 @@ import logging
 import chromadb
 import uuid
 from openai import OpenAI
-from ..utils import pdfSplitTest_Ch
-from ..utils import pdfSplitTest_En
-from ..utils.llms import initialize_llm
-from ..utils.config import Config
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from utils import pdfSplitTest_Ch
+from utils import pdfSplitTest_En
+from utils.llms import initialize_llm
+from utils.config import Config
 
 # 设置日志模板
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -20,9 +22,9 @@ logger = logging.getLogger(__name__)
 
 # 设置测试文本类型 中文 或者 英文
 # text_language = "Chinese"
-# input_pdf = r"D:\practice-code\ai-project\tcm-inquriy-assistant\input\健康档案.pdf"
+# input_pdf = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "input", "健康档案.pdf")
 text_language = "English"
-input_pdf = r"D:\practice-code\ai-project\tcm-inquriy-assistant\input\deepseek-v3-1-4.pdf"
+input_pdf = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "input", "deepseek-v3-1-4.pdf")
 
 
 # 指定文件中待处理的页码，全部页码则填None
